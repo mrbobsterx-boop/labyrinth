@@ -1159,69 +1159,76 @@ end)
 local showcase = ReplicatedStorage:FindFirstChild("Showcase") or Instance.new("Folder")
 showcase.Name = "Showcase"
 showcase.Parent = ReplicatedStorage
-local function buildShowcase(p)
-	task.spawn(function()
-		local okD, desc = pcall(function()
-			return Players:GetHumanoidDescriptionFromUserId(p.UserId)
-		end)
-		if not okD or not desc then
-			desc = Instance.new("HumanoidDescription")
-		end
-		local ok, m = pcall(function()
-			return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
-		end)
-		if not ok or not m or not p.Parent then
-			return
-		end
-		for _, d in ipairs(m:GetDescendants()) do
-			if d:IsA("Script") or d:IsA("LocalScript") then
-				d:Destroy()
-			end
-		end
-		local root = m:FindFirstChild("HumanoidRootPart")
-		if not root then
-			return
-		end
-		root.Anchored = true
-		m:PivotTo(CFrame.new(0, 2000, 0))
-		m.Parent = workspace
-		-- поза: правая рука согнута вперёд (держит инструмент), левая чуть в сторону
-		local function bend(partName, jointName, cf)
-			local part = m:FindFirstChild(partName)
-			local j = part and part:FindFirstChild(jointName)
-			if j and j:IsA("Motor6D") then
-				j.C0 = j.C0 * cf
-			end
-		end
-		bend("RightUpperArm", "RightShoulder", CFrame.Angles(math.rad(15), 0, math.rad(-8)))
-		bend("RightLowerArm", "RightElbow", CFrame.Angles(math.rad(80), 0, 0))
-		bend("LeftUpperArm", "LeftShoulder", CFrame.Angles(0, 0, math.rad(12)))
-		bend("LeftUpperLeg", "LeftHip", CFrame.Angles(0, 0, math.rad(-5)))
-		bend("RightUpperLeg", "RightHip", CFrame.Angles(0, 0, math.rad(5)))
-		task.wait(0.6)
-		for _, d in ipairs(m:GetDescendants()) do
-			if d:IsA("BasePart") then
-				d.Anchored = true
-			end
-		end
-		m.Name = tostring(p.UserId)
-		local old = showcase:FindFirstChild(m.Name)
-		if old then
-			old:Destroy()
-		end
-		m.Parent = showcase
-	end)
-end
-Players.PlayerAdded:Connect(buildShowcase)
-for _, p in ipairs(Players:GetPlayers()) do
-	buildShowcase(p)
-end
-Players.PlayerRemoving:Connect(function(p)
-	local m = showcase:FindFirstChild(tostring(p.UserId))
-	if m then
-		m:Destroy()
+-- витрина классов: готовый персонаж (обычный, не квадратный) для каждого класса,
+-- в позе с согнутой рукой; цвета тела = одежда класса
+local SHOW = {
+	none = { skin = { 234, 190, 152 }, top = { 120, 124, 130 }, legs = { 52, 62, 92 } },
+	runner = { skin = { 196, 140, 100 }, top = { 220, 50, 50 }, legs = { 30, 30, 34 } },
+	lumber = { skin = { 234, 190, 152 }, top = { 170, 40, 36 }, legs = { 50, 70, 120 } },
+	miner = { skin = { 160, 110, 76 }, top = { 190, 120, 50 }, legs = { 60, 60, 64 } },
+	warrior = { skin = { 234, 190, 152 }, top = { 140, 144, 152 }, legs = { 90, 64, 40 } },
+	builder = { skin = { 210, 160, 120 }, top = { 255, 140, 30 }, legs = { 40, 70, 130 } },
+}
+local function buildShowcase(id, look)
+	local d = Instance.new("HumanoidDescription")
+	local c = function(t)
+		return Color3.fromRGB(t[1], t[2], t[3])
 	end
-end)
+	d.HeadColor = c(look.skin)
+	d.TorsoColor = c(look.top)
+	d.LeftArmColor = c(look.top)
+	d.RightArmColor = c(look.top)
+	d.LeftLegColor = c(look.legs)
+	d.RightLegColor = c(look.legs)
+	local ok, m = pcall(function()
+		return Players:CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15)
+	end)
+	if not ok or not m then
+		return
+	end
+	for _, x in ipairs(m:GetDescendants()) do
+		if x:IsA("Script") or x:IsA("LocalScript") then
+			x:Destroy()
+		end
+	end
+	-- кисти — цвет кожи
+	for _, n in ipairs({ "LeftHand", "RightHand" }) do
+		local h = m:FindFirstChild(n)
+		if h then
+			h.Color = c(look.skin)
+		end
+	end
+	local root = m:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return
+	end
+	root.Anchored = true
+	m:PivotTo(CFrame.new(0, 2000, 0))
+	m.Parent = workspace
+	local function bend(partName, jointName, cf)
+		local part = m:FindFirstChild(partName)
+		local j = part and part:FindFirstChild(jointName)
+		if j and j:IsA("Motor6D") then
+			j.C0 = j.C0 * cf
+		end
+	end
+	bend("RightUpperArm", "RightShoulder", CFrame.Angles(math.rad(15), 0, math.rad(-8)))
+	bend("RightLowerArm", "RightElbow", CFrame.Angles(math.rad(80), 0, 0))
+	bend("LeftUpperArm", "LeftShoulder", CFrame.Angles(0, 0, math.rad(12)))
+	bend("LeftUpperLeg", "LeftHip", CFrame.Angles(0, 0, math.rad(-5)))
+	bend("RightUpperLeg", "RightHip", CFrame.Angles(0, 0, math.rad(5)))
+	task.wait(0.6)
+	for _, x in ipairs(m:GetDescendants()) do
+		if x:IsA("BasePart") then
+			x.Anchored = true
+		end
+	end
+	m.Name = id
+	m.Parent = showcase
+end
+for id, look in pairs(SHOW) do
+	task.spawn(buildShowcase, id, look)
+end
 
 -- улучшить класс за монеты (3 стадии)
 R.ClassUpgrade.OnServerEvent:Connect(function(p, id)

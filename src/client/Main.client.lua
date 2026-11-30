@@ -1661,42 +1661,36 @@ local function updateLiftPanel()
 end
 
 -- магазин классов
--- МЕНЮ КЛАССОВ: слева подиум с крутящимся персонажем (твой аватар в одежде класса,
--- с инструментом в руке), справа список классов
+-- МЕНЮ КЛАССОВ: камера летит к деревянному подиуму в лобби, на нём стоит персонаж класса
+-- (с одеждой и инструментом); камеру можно вращать мышью или пальцем. Справа — список.
 local shopPanel, renderShop
 do
-	shopPanel = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(860, 540), BackgroundColor3 = RGB(26, 22, 18), Visible = false, ZIndex = 12 }, gui)
-	corner(shopPanel, 14)
-	make("UIStroke", { Color = RGB(200, 160, 80), Thickness = 2 }, shopPanel)
-	make("TextLabel", { Position = UDim2.fromOffset(0, 10), Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, Font = Enum.Font.FredokaOne, TextSize = 28, TextColor3 = RGB(255, 210, 90), Text = "КЛАССЫ", ZIndex = 12 }, shopPanel)
-	local shopClose = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 10), Size = UDim2.fromOffset(40, 40), BackgroundColor3 = RGB(90, 40, 30), Font = Enum.Font.GothamBlack, TextSize = 20, TextColor3 = RGB(255, 240, 230), Text = "✕", Modal = true, ZIndex = 13 }, shopPanel)
+	shopPanel = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 12 }, gui)
+	local rightP = make("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -20, 0.5, 0), Size = UDim2.fromOffset(470, 560), BackgroundColor3 = RGB(26, 22, 18), BackgroundTransparency = 0.1, ZIndex = 12 }, shopPanel)
+	corner(rightP, 14)
+	make("UIStroke", { Color = RGB(200, 160, 80), Thickness = 2 }, rightP)
+	make("TextLabel", { Position = UDim2.fromOffset(0, 10), Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, Font = Enum.Font.FredokaOne, TextSize = 28, TextColor3 = RGB(255, 210, 90), Text = "КЛАССЫ", ZIndex = 12 }, rightP)
+	local shopClose = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 10), Size = UDim2.fromOffset(40, 40), BackgroundColor3 = RGB(90, 40, 30), Font = Enum.Font.GothamBlack, TextSize = 20, TextColor3 = RGB(255, 240, 230), Text = "✕", Modal = true, ZIndex = 13 }, rightP)
 	corner(shopClose, 100)
 	shopClose.MouseButton1Click:Connect(function()
 		shopPanel.Visible = false
 	end)
 
-	-- левая часть: подиум
-	local left = make("Frame", { Position = UDim2.fromOffset(16, 56), Size = UDim2.fromOffset(360, 468), BackgroundColor3 = RGB(36, 30, 24), ZIndex = 12 }, shopPanel)
+	-- снизу слева — описание выбранного класса
+	local left = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 20, 1, -20), Size = UDim2.fromOffset(360, 180), BackgroundColor3 = RGB(26, 22, 18), BackgroundTransparency = 0.1, ZIndex = 12 }, shopPanel)
 	corner(left, 12)
-	make("UIGradient", { Rotation = 90, Color = ColorSequence.new(RGB(60, 52, 40), RGB(24, 20, 16)) }, left)
-	local podRing = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(180, 262), Size = UDim2.fromOffset(250, 56), BackgroundColor3 = RGB(255, 200, 90), BackgroundTransparency = 0.6, ZIndex = 12 }, left)
-	corner(podRing, 1000)
-	make("UIStroke", { Color = RGB(255, 220, 140), Thickness = 3, Transparency = 0.2 }, podRing)
-	local vp = make("ViewportFrame", { Position = UDim2.fromOffset(20, 6), Size = UDim2.fromOffset(320, 290), BackgroundTransparency = 1, Ambient = RGB(170, 160, 150), LightColor = RGB(255, 245, 230), LightDirection = Vector3.new(-1, -1.5, -1), ZIndex = 13 }, left)
-	local vcam = Instance.new("Camera")
-	vcam.FieldOfView = 32
-	vcam.Parent = vp
-	vp.CurrentCamera = vcam
-	local nameL = make("TextLabel", { Position = UDim2.fromOffset(10, 296), Size = UDim2.new(1, -20, 0, 32), BackgroundTransparency = 1, Font = Enum.Font.FredokaOne, TextSize = 28, TextColor3 = RGB(255, 230, 160), Text = "", ZIndex = 13 }, left)
-	local descL = make("TextLabel", { Position = UDim2.fromOffset(14, 328), Size = UDim2.new(1, -28, 0, 36), BackgroundTransparency = 1, Font = TEXT_FONT, TextSize = 14, TextWrapped = true, TextColor3 = RGB(220, 210, 190), Text = "", ZIndex = 13 }, left)
-	local stageL = make("TextLabel", { Position = UDim2.fromOffset(14, 364), Size = UDim2.new(1, -28, 0, 36), BackgroundTransparency = 1, Font = UI_FONT, TextSize = 14, TextWrapped = true, TextColor3 = RGB(150, 225, 140), Text = "", ZIndex = 13 }, left)
-	local mainB = make("TextButton", { Position = UDim2.fromOffset(14, 410), Size = UDim2.fromOffset(160, 46), BackgroundColor3 = RGB(60, 120, 60), Font = Enum.Font.GothamBlack, TextSize = 16, TextColor3 = RGB(255, 255, 255), Text = "", ZIndex = 13 }, left)
+	make("UIStroke", { Color = RGB(200, 160, 80), Thickness = 2 }, left)
+	make("TextLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -90, 0, 16), Size = UDim2.fromOffset(500, 26), BackgroundTransparency = 1, Font = UI_FONT, TextSize = 15, TextColor3 = RGB(255, 255, 255), TextStrokeTransparency = 0.3, Text = "Зажми и веди мышью / пальцем — вращать камеру", ZIndex = 12 }, shopPanel)
+	local nameL = make("TextLabel", { Position = UDim2.fromOffset(10, 6), Size = UDim2.new(1, -20, 0, 32), BackgroundTransparency = 1, Font = Enum.Font.FredokaOne, TextSize = 28, TextColor3 = RGB(255, 230, 160), Text = "", ZIndex = 13 }, left)
+	local descL = make("TextLabel", { Position = UDim2.fromOffset(14, 38), Size = UDim2.new(1, -28, 0, 36), BackgroundTransparency = 1, Font = TEXT_FONT, TextSize = 14, TextWrapped = true, TextColor3 = RGB(220, 210, 190), Text = "", ZIndex = 13 }, left)
+	local stageL = make("TextLabel", { Position = UDim2.fromOffset(14, 74), Size = UDim2.new(1, -28, 0, 36), BackgroundTransparency = 1, Font = UI_FONT, TextSize = 14, TextWrapped = true, TextColor3 = RGB(150, 225, 140), Text = "", ZIndex = 13 }, left)
+	local mainB = make("TextButton", { Position = UDim2.fromOffset(14, 120), Size = UDim2.fromOffset(160, 46), BackgroundColor3 = RGB(60, 120, 60), Font = Enum.Font.GothamBlack, TextSize = 16, TextColor3 = RGB(255, 255, 255), Text = "", ZIndex = 13 }, left)
 	corner(mainB, 10)
-	local upB = make("TextButton", { Position = UDim2.fromOffset(186, 410), Size = UDim2.fromOffset(160, 46), BackgroundColor3 = RGB(150, 110, 30), Font = UI_FONT, TextSize = 14, TextWrapped = true, TextColor3 = RGB(255, 255, 255), Text = "", ZIndex = 13 }, left)
+	local upB = make("TextButton", { Position = UDim2.fromOffset(186, 120), Size = UDim2.fromOffset(160, 46), BackgroundColor3 = RGB(150, 110, 30), Font = UI_FONT, TextSize = 14, TextWrapped = true, TextColor3 = RGB(255, 255, 255), Text = "", ZIndex = 13 }, left)
 	corner(upB, 10)
 
 	-- правая часть: список
-	local classCards = make("ScrollingFrame", { Position = UDim2.fromOffset(392, 56), Size = UDim2.fromOffset(452, 468), BackgroundTransparency = 1, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 12 }, shopPanel)
+	local classCards = make("ScrollingFrame", { Position = UDim2.fromOffset(10, 56), Size = UDim2.fromOffset(452, 490), BackgroundTransparency = 1, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 12 }, rightP)
 	make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, classCards)
 
 	-- одежда класса: головной убор
@@ -1745,7 +1739,7 @@ do
 			showModel = nil
 		end
 		local folder = ReplicatedStorage:FindFirstChild("Showcase")
-		local src = folder and folder:FindFirstChild(tostring(player.UserId))
+		local src = folder and folder:FindFirstChild(c.Id)
 		local m
 		if src then
 			m = src:Clone()
@@ -1779,18 +1773,59 @@ do
 				im.Parent = m
 			end
 		end
-		m.Parent = vp
-		showModel = m
+		-- ставим на верх подиума
+		local podium = workspace:FindFirstChild("Lobby") and workspace.Lobby:FindFirstChild("ClassPodium")
+		local top = podium and (podium.Position + V(0, podium.Size.X / 2, 0)) or (player.Character and player.Character:GetPivot().Position or Vector3.zero)
 		local cf, size = m:GetBoundingBox()
-		local base = m:GetPivot()
-		local dist = size.Y * 1.9 + 2
-		vcam.CFrame = CFrame.lookAt(cf.Position + V(0, size.Y * 0.08, -dist), cf.Position)
-		m:SetAttribute("Base", base)
+		local lift = m:GetPivot().Position.Y - (cf.Position.Y - size.Y / 2)
+		m:PivotTo(CFrame.new(top + V(0, lift, 0)))
+		m.Parent = workspace.CurrentCamera
+		showModel = m
+		m:SetAttribute("Base", m:GetPivot())
+		m:SetAttribute("Height", size.Y)
 	end
 
-	RunService.RenderStepped:Connect(function()
+	local yaw, pitch, wasOpen = math.pi / 2, 0.25, false
+	UserInputService.InputChanged:Connect(function(input)
+		if not shopPanel.Visible then
+			return
+		end
+		local drag = (input.UserInputType == Enum.UserInputType.MouseMovement and (UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) or UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)))
+			or input.UserInputType == Enum.UserInputType.Touch
+		if drag then
+			yaw -= input.Delta.X * 0.01
+			pitch = math.clamp(pitch + input.Delta.Y * 0.005, -0.1, 0.9)
+		elseif input.KeyCode == Enum.KeyCode.Thumbstick2 then
+			yaw -= input.Position.X * 0.05
+		end
+	end)
+	RunService.RenderStepped:Connect(function(dt)
+		local cam = workspace.CurrentCamera
 		if shopPanel.Visible and showModel then
-			showModel:PivotTo(CFrame.new(showModel:GetAttribute("Base").Position) * CFrame.Angles(0, os.clock() * 0.9, 0))
+			if not wasOpen then
+				wasOpen = true
+				cam.CameraType = Enum.CameraType.Scriptable
+			end
+			local base = showModel:GetAttribute("Base")
+			showModel:PivotTo(CFrame.new(base.Position) * CFrame.Angles(0, os.clock() * 0.4, 0))
+			local h = showModel:GetAttribute("Height") or 5
+			local target = base.Position + V(0, h * 0.1, 0)
+			local dist = h * 2.4 + 4
+			local eye = target + V(math.sin(yaw) * math.cos(pitch), math.sin(pitch), math.cos(yaw) * math.cos(pitch)) * dist
+			-- модель чуть левее центра, чтобы её не закрывал список справа
+			local want = CFrame.lookAt(eye, target) * CFrame.new(h * 0.6, 0, 0)
+			cam.CFrame = cam.CFrame:Lerp(want, math.min(1, dt * 8))
+		elseif wasOpen then
+			wasOpen = false
+			if showModel then
+				showModel:Destroy()
+				showModel = nil
+			end
+			cam.CameraType = Enum.CameraType.Custom
+			local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+			if hum then
+				cam.CameraSubject = hum
+			end
 		end
 	end)
 
@@ -1848,9 +1883,6 @@ do
 		end
 		local own = owned()
 		for k, c in ipairs(Config.Classes) do
-			if c.Hidden and not table.find(own, c.Id) then
-				continue
-			end
 			local has = table.find(own, c.Id) ~= nil
 			local current = player:GetAttribute("Class") == c.Id
 			local card = make("TextButton", { Size = UDim2.new(1, -8, 0, 70), BackgroundColor3 = (selected and selected.Id == c.Id) and RGB(70, 58, 40) or RGB(44, 38, 30), AutoButtonColor = true, Text = "", LayoutOrder = k, ZIndex = 12 }, classCards)
@@ -1871,6 +1903,9 @@ do
 				showClass(c)
 				renderShop()
 			end)
+		end
+		if selected and not showModel then
+			showClass(selected)
 		end
 		if not selected then
 			for _, c in ipairs(Config.Classes) do
@@ -2342,7 +2377,7 @@ RunService.RenderStepped:Connect(function(dt)
 		lobbyLabel.Text = ""
 	end
 	updateLiftPanel()
-	coinWidget.Visible = not inMatch() and not cutscene
+	coinWidget.Visible = not inMatch() and not cutscene and not shopPanel.Visible
 	lobbyBar.Visible = coinWidget.Visible
 	coinsLabel.Text = tostring(player:GetAttribute("Coins") or 0)
 	classLabel.Text = "Класс: " .. className(player:GetAttribute("Class"))

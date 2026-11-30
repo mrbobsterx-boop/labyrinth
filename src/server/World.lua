@@ -337,6 +337,21 @@ function World.BuildLobby()
 	bp("Paper", CFrame.new(3.4, 4.75, -3.7) * CFrame.Angles(0, -0.5, 0), V(1.2, 0.05, 1.5), RGB(240, 230, 200), M.SmoothPlastic, NOCOLLIDE)
 	local _, npcTorso = classicNPC(m, base * CFrame.new(0, 0.4, 1), "Торговец классами")
 	local mp = prompt(counter, "Классы", "Торговец", 0, 14)
+
+	-- деревянный подиум для показа классов (камера летит сюда из меню классов)
+	local pc = CFrame.new(o + V(-34, 0, 6))
+	local cyl = { Shape = Enum.PartType.Cylinder }
+	Parts.box(m, "PodiumStep", pc * CFrame.new(0, 0.35, 0) * CFrame.Angles(0, 0, math.pi / 2), V(0.7, 12, 12), RGB(90, 60, 36), M.Wood, cyl)
+	local podium = Parts.box(m, "ClassPodium", pc * CFrame.new(0, 1.1, 0) * CFrame.Angles(0, 0, math.pi / 2), V(0.8, 9.5, 9.5), RGB(150, 104, 62), M.WoodPlanks, cyl)
+	Parts.box(m, "PodiumRim", pc * CFrame.new(0, 1.52, 0) * CFrame.Angles(0, 0, math.pi / 2), V(0.06, 9.9, 9.9), RGB(255, 210, 100), M.Neon, { Shape = Enum.PartType.Cylinder, CanCollide = false })
+	local spot = Parts.box(m, "PodiumLamp", pc * CFrame.new(0, 19.3, 0), V(2, 0.4, 2), RGB(255, 240, 210), M.Neon, NOCOLLIDE)
+	local sl = Instance.new("SpotLight")
+	sl.Face = Enum.NormalId.Bottom
+	sl.Range = 24
+	sl.Angle = 50
+	sl.Brightness = 3
+	sl.Parent = spot
+	local _ = podium
 	local _ = npcTorso
 
 	-- декор: ящики, бочки, растения, скамейки
