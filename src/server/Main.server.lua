@@ -34,7 +34,7 @@ local R = {}
 for _, name in ipairs({
 	"Swing", "Equip", "Craft", "Eat", "OpenCraft", "Notify", "PlayElevator", "Arrive", "Hurt", "HitMarker",
 	"Outro", "Dev", "Crouch", "Note", "LiftSettings", "ShopOpen", "ShopBuy", "ShopSelect", "Build",
-	"ExitIntro", "CardInsert", "MapData", "MazeShift", "Ping", "Upgrade", "Place", "Admin", "Prank", "PlaceTorch", "SetDevice", "Pickup", "ChestOpen", "ChestMove", "ClassUpgrade", "Abuse",
+	"ExitIntro", "CardInsert", "MapData", "MazeShift", "Ping", "Upgrade", "Place", "Admin", "Prank", "PlaceTorch", "SetDevice", "Pickup", "ChestOpen", "ChestMove", "ClassUpgrade", "Abuse", "SkipOutro",
 }) do
 	local r = remotes:FindFirstChild(name) or Instance.new("RemoteEvent")
 	r.Name = name
@@ -1145,6 +1145,82 @@ R.Pickup.OnServerEvent:Connect(function(p, model)
 	table.insert(st.tools, give)
 	p:SetAttribute("Tools", HttpService:JSONEncode(st.tools))
 	notify(p, "Забрано в инвентарь: " .. Items.toolName(give))
+end)
+
+-- игрок пропустил финальный ролик — сразу в лобби (монеты уже начислены)
+R.SkipOutro.OnServerEvent:Connect(function(p)
+	local st = state[p]
+	if st and st.session and st.session.won then
+		returnToLobby(p)
+	end
+end)
+
+-- витрина классов: твой аватар (обычный, не квадратный) в позе с инструментом
+local showcase = ReplicatedStorage:FindFirstChild("Showcase") or Instance.new("Folder")
+showcase.Name = "Showcase"
+showcase.Parent = ReplicatedStorage
+local function buildShowcase(p)
+	task.spawn(function()
+		local okD, desc = pcall(function()
+			return Players:GetHumanoidDescriptionFromUserId(p.UserId)
+		end)
+		if not okD or not desc then
+			desc = Instance.new("HumanoidDescription")
+		end
+		local ok, m = pcall(function()
+			return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+		end)
+		if not ok or not m or not p.Parent then
+			return
+		end
+		for _, d in ipairs(m:GetDescendants()) do
+			if d:IsA("Script") or d:IsA("LocalScript") then
+				d:Destroy()
+			end
+		end
+		local root = m:FindFirstChild("HumanoidRootPart")
+		if not root then
+			return
+		end
+		root.Anchored = true
+		m:PivotTo(CFrame.new(0, 2000, 0))
+		m.Parent = workspace
+		-- поза: правая рука согнута вперёд (держит инструмент), левая чуть в сторону
+		local function bend(partName, jointName, cf)
+			local part = m:FindFirstChild(partName)
+			local j = part and part:FindFirstChild(jointName)
+			if j and j:IsA("Motor6D") then
+				j.C0 = j.C0 * cf
+			end
+		end
+		bend("RightUpperArm", "RightShoulder", CFrame.Angles(math.rad(15), 0, math.rad(-8)))
+		bend("RightLowerArm", "RightElbow", CFrame.Angles(math.rad(80), 0, 0))
+		bend("LeftUpperArm", "LeftShoulder", CFrame.Angles(0, 0, math.rad(12)))
+		bend("LeftUpperLeg", "LeftHip", CFrame.Angles(0, 0, math.rad(-5)))
+		bend("RightUpperLeg", "RightHip", CFrame.Angles(0, 0, math.rad(5)))
+		task.wait(0.6)
+		for _, d in ipairs(m:GetDescendants()) do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+			end
+		end
+		m.Name = tostring(p.UserId)
+		local old = showcase:FindFirstChild(m.Name)
+		if old then
+			old:Destroy()
+		end
+		m.Parent = showcase
+	end)
+end
+Players.PlayerAdded:Connect(buildShowcase)
+for _, p in ipairs(Players:GetPlayers()) do
+	buildShowcase(p)
+end
+Players.PlayerRemoving:Connect(function(p)
+	local m = showcase:FindFirstChild(tostring(p.UserId))
+	if m then
+		m:Destroy()
+	end
 end)
 
 -- улучшить класс за монеты (3 стадии)
